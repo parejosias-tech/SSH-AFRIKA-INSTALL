@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Installer SSH Afrika UDP Custom et son menu sur Ubuntu ou Debian.">
+<title>SSH Afrika UDP — Installation</title>
+<style>
+:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#142521;background:#f5f8f6;line-height:1.65}*{box-sizing:border-box}body{margin:0}header{background:#123a2d;color:#fff;padding:1.3rem max(1.25rem,calc((100vw - 940px)/2));font-weight:750;font-size:1.1rem;letter-spacing:.02em}main{max-width:980px;margin:auto;padding:2.5rem 1.25rem 3rem}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.12;letter-spacing:-.045em;margin:0 0 1rem}h2{font-size:1.25rem;line-height:1.3;margin:0 0 1rem}.lead{font-size:1.12rem;color:#4d6058;max-width:720px}.panel{background:white;border:1px solid #d6e4dc;border-radius:16px;padding:1.5rem;margin:1.6rem 0;box-shadow:0 4px 22px #122b2010}pre{background:#13241f;color:#e2f8e9;padding:1rem;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;font:0.92rem/1.55 ui-monospace,monospace}button,.download{background:#137743;color:white;border:0;border-radius:8px;padding:.75rem 1.1rem;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block}button:focus-visible,.download:focus-visible{outline:3px solid #151515;outline-offset:3px}.secondary{background:#eaf4ee;color:#175838}.actions{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center}.note{border-left:4px solid #d39b2e;background:#fff9ec;padding:.8rem 1rem;border-radius:4px}.muted{color:#64736b;font-size:.92rem}ol,ul{padding-left:1.3rem}code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}footer{border-top:1px solid #d6e4dc;padding-top:1rem;color:#64736b}#status{min-height:1.6em;margin:.4rem 0;display:block}a{color:#17643c}
+</style>
+</head>
+<body>
+<header>SSH Afrika <span style="color:#a8e5ba">UDP Custom</span></header>
+<main>
+<h1>Installation sur votre VPS</h1>
+<p class="lead">Le moteur UDP natif et le menu de génération de configurations SSH, en une commande depuis notre dépôt GitHub. Pour Ubuntu et Debian avec SSH actif et systemd.</p>
+<section class="panel">
+<h2>Installer directement sur le VPS</h2>
+<p>Connectez-vous en root, puis copiez et collez la commande suivante. Elle télécharge la version 5 et vérifie son empreinte SHA-256 avant de l'exécuter.</p>
+<pre id="command">(
+  set -e
+  f=$(mktemp)
+  trap &#x27;rm -f &quot;$f&quot;&#x27; EXIT
+  curl --proto &#x27;=https&#x27; --tlsv1.2 -fsSL --retry 2 \
+    https://raw.githubusercontent.com/parejosias-tech/SSH-AFRIKA-INSTALL/main/install-v5.sh \
+    -o &quot;$f&quot;
+  printf &#x27;%s  %s\n&#x27; \
+    f91cdd67daf43384a8722d7f14f285a3a22b6ba598f6e62472f8f10accccbaff &quot;$f&quot; \
+    | sha256sum -c -
+  bash &quot;$f&quot;
+)</pre>
+<div class="actions"><button id="copy">Copier la commande</button><a class="download secondary" href="./install-v5.sh" download>Télécharger le script</a></div>
+<span id="status" class="muted" role="status" aria-live="polite"></span>
+<noscript><p>JavaScript désactivé : sélectionnez la commande manuellement pour la copier.</p></noscript>
+</section>
+<section class="panel">
+<h2>Après l'installation</h2>
+<ol><li>Exécutez <code>udp-afrika</code>.</li><li>Générez une configuration à partir d'un compte SSH existant.</li><li>Importez la configuration dans SSH Afrika, puis sélectionnez UDP Custom.</li></ol>
+<p>Les ports UDP disponibles sont redirigés vers le moteur local. Les ports occupés ou réservés sont protégés. Un serveur avec une redirection UDP incompatible peut nécessiter l'option <code>--single-port</code>.</p>
+</section>
+<section class="panel">
+<h2>Renouveler le certificat TLS</h2>
+<p>Renouvelez le certificat du VPS en root pour lui donner une validité de 3 650 jours (environ 10 ans). La commande demande une confirmation et redémarre uniquement le moteur UDP.</p>
+<pre id="renew-command">(
+  set -e
+  f=$(mktemp)
+  trap &#x27;rm -f &quot;$f&quot;&#x27; EXIT
+  curl --proto &#x27;=https&#x27; --tlsv1.2 -fsSL --retry 2 \
+    https://raw.githubusercontent.com/parejosias-tech/SSH-AFRIKA-INSTALL/main/renew-cert-v2.sh \
+    -o &quot;$f&quot;
+  printf &#x27;%s  %s\n&#x27; \
+    390aa7e90ed7fb1716c0e27478e5dd29c8b25e723515ccebe8e0f59a22e0e831 &quot;$f&quot; \
+    | sha256sum -c -
+  bash &quot;$f&quot; --renew
+)</pre>
+<div class="actions"><button id="copy-renew">Copier la commande de renouvellement</button><a class="download secondary" href="./renew-cert-v2.sh" download>Télécharger le script</a></div>
+<span id="renew-status" class="muted" role="status" aria-live="polite"></span>
+<p class="muted">La nouvelle empreinte doit être distribuée aux utilisateurs. Pour vérifier la date sans renouveler, remplacez <code>--renew</code> par <code>--check</code>.</p>
+</section>
+<section class="note"><strong>À savoir :</strong> le script installe des services systemd et des règles réseau ciblées. L'installation doit être lancée sur un VPS administré par vous. Elle ne crée pas ni ne modifie les mots de passe SSH. Le débit et les ports accessibles dépendent du serveur et de son fournisseur.</section>
+<footer><p>Version 5 : moteur v2, menu de génération et certificat privé valable 3 650 jours (environ 10 ans). <a href="https://github.com/parejosias-tech/SSH-AFRIKA-INSTALL">Dépôt GitHub officiel</a>. Aucune configuration ou donnée de compte n'est collectée par cette page.</p></footer>
+</main>
+<script>
+function bindCopy(buttonId, preId, statusId) {
+  const button = document.getElementById(buttonId);
+  const block = document.getElementById(preId);
+  const status = document.getElementById(statusId);
+  button.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(block.textContent);
+      status.textContent = "Commande copiée.";
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = "Sélectionnez et copiez la commande.";
+    }
+  });
+}
+bindCopy("copy", "command", "status");
+bindCopy("copy-renew", "renew-command", "renew-status");
+</script>
+</body>
+</html>
